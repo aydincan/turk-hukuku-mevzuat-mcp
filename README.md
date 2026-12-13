@@ -27,7 +27,10 @@ Ayrıntı: [`SORUMLULUK-REDDI.md`](./SORUMLULUK-REDDI.md) · [`PRIVACY.md`](./PR
 | `bilinen_kanunlar()` | Kayıtlı kanunların dizini (kısaltma, no, ad, kimlik) |
 
 `kanun` parametresi esnektir: kısaltma (`TBK`), numara (`6098`) veya tam kimlik (`1.5.6098`).
-Kayıtta olmayan kanunlar da numara/kimlikle çağrılabilir.
+Kayıtta olmayan kanunlar da numara/kimlikle çağrılabilir. Kanun dışı mevzuat (yönetmelik,
+tebliğ, KHK, tüzük, CB kararnamesi/yönetmeliği/kararı) **tam kimlikle** okunabilir: ör. kurum
+yönetmeliği `7.5.46370`, tebliğ `9.5.46364`, CB kararnamesi `19.5.177`. Kimlik,
+mevzuat.gov.tr adresindeki `MevzuatTur.MevzuatTertip.MevzuatNo` üçlüsüdür.
 
 `mevzuat_ara`'da `nerede` üç değer alır: **`Baslik`** (kanun adında ara: kanunu
 bulmak için), **`Icerik`** (tam metinde ara: bir kavramın hangi kanunlarda geçtiğini
@@ -41,6 +44,10 @@ mevzuat.gov.tr, her mevzuatın konsolide (güncel) metnini şu desende PDF olara
 ```
 https://www.mevzuat.gov.tr/MevzuatMetin/<Tür>.<Tertip>.<No>.pdf
 ```
+
+Kurum ve kuruluş yönetmelikleri (Tür 7), üniversite yönetmelikleri (Tür 8) ve tebliğler
+(Tür 9) ayrı bir klasördedir: `https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/<Tür>.<Tertip>.<No>.pdf`.
+Sunucu klasörü türe göre kendisi seçer.
 
 Büyük kanunların çoğu `1.5.<No>` (Tür=1 Kanun, Tertip=5) desenindedir; ör. TBK için
 `1.5.6098`. Daha eski tertipte yayımlananlar kayıtta kendi kimlikleriyle tutulur (FSEK
@@ -112,8 +119,9 @@ pip install turk-hukuku-mevzuat-mcp
 
 ## Bilinen sınırlar
 
-- **Yalnızca kanunlar.** Hem arama (`MevzuatTur=1`) hem metin erişimi kanunlarla sınırlıdır;
-  yönetmelik/tebliğ gibi diğer mevzuat türleri ve içtihat kapsam dışıdır.
+- **Arama yalnızca kanunlarda.** `mevzuat_ara` kanunlarda arar (`MevzuatTur=1`). Diğer
+  mevzuat türlerinin metni tam kimlikle okunabilir, ama kimliği bu sunucuyla aranamaz.
+  CB genelgeleri (Tür 22) ve içtihat kapsam dışıdır.
 - **Arama sıralaması garanti değil.** `mevzuat_ara` ilk sonucu en alakalı yapmayabilir;
   doğru kanunu `ad`/`no`'ya bakarak seçin.
 - **PDF metnine bağımlı.** Nadiren satır kırılması/birleşme olabilir; kuşkuda kaynağı açın.

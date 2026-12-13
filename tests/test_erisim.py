@@ -277,6 +277,31 @@ def test_tertip_5_disindaki_kanunlar():
     assert fsek["mevzuat_id"] == "1.3.5846"
 
 
+@pytest.mark.parametrize("mid, adres", [
+    ("7.5.46370", "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.46370.pdf"),
+    ("8.5.47402", "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/8.5.47402.pdf"),
+    ("9.5.46364", "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/9.5.46364.pdf"),
+    ("1.5.6098", "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6098.pdf"),
+    ("4.5.703", "https://www.mevzuat.gov.tr/MevzuatMetin/4.5.703.pdf"),
+    ("19.5.177", "https://www.mevzuat.gov.tr/MevzuatMetin/19.5.177.pdf"),
+    ("21.5.8510", "https://www.mevzuat.gov.tr/MevzuatMetin/21.5.8510.pdf"),
+])
+def test_yonetmelik_ve_teblig_kendi_klasorunden_okunur(monkeypatch, mid, adres):
+    s = kur(monkeypatch, lambda y, u, kw: (200, {"content-type": "application/pdf"},
+                                           b"MADDE 1- x\nMADDE 2- y"))
+    sonuc = mevzuat.madde(mid, 2)
+    assert sonuc["metin"].startswith("MADDE 2")
+    assert sonuc["kaynak"] == adres
+    assert [k[3] for k in s.kayit] == [adres]              # tek istek, doğru klasör
+
+
+def test_kanun_disi_tam_kimlik_kanun_adi_almaz():
+    assert registry.cozumle("7.5.4054")[1] == "Kurum Yönetmeliği No 4054"   # REKABET değil
+    assert registry.cozumle("9.5.46364")[1] == "Tebliğ No 46364"
+    assert registry.cozumle("19.5.177")[1] == "CB Kararnamesi No 177"
+    assert registry.cozumle("1.5.4054")[1] == "Rekabetin Korunması Hakkında Kanun"
+
+
 # --- Metin kuralları ------------------------------------------------------------------
 
 def test_bulunamayan_madde_uyarisi(monkeypatch):
