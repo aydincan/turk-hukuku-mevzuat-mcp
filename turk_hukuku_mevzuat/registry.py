@@ -66,6 +66,15 @@ def _kimlik(no: int) -> str:
     return OZEL_ID.get(no, f"1.5.{no}")
 
 
+# mevzuat.gov.tr tür kodu -> kısa ad. Tam kimlikle (tür.tertip.no) gelen kanun dışı
+# mevzuatın adı ve atfı için; kodlar sitenin arama ucundaki MevzuatTur değerleridir.
+TUR_ADLARI: dict[str, str] = {
+    "1": "Kanun", "2": "Tüzük", "3": "Yönetmelik", "4": "KHK", "5": "Mülga Kanun",
+    "7": "Kurum Yönetmeliği", "8": "Üniversite Yönetmeliği", "9": "Tebliğ",
+    "19": "CB Kararnamesi", "20": "CB Kararı", "21": "CB Yönetmeliği",
+}
+
+
 # Kısaltma alias'ları (kullanıcı farklı yazabilir) -> kanonik anahtar
 ALIAS: dict[str, str] = {
     "MEDENİ": "TMK", "MEDENI": "TMK", "TURK MEDENI KANUNU": "TMK",
@@ -86,7 +95,7 @@ def cozumle(kanun: str) -> tuple[str, str, int | None]:
     """Girdiyi (mevzuat_id, ad, no) üçlüsüne çözer.
 
     Kabul edilenler:
-      - Tam kimlik: "1.5.6098"
+      - Tam kimlik: "1.5.6098" (kanun dışı mevzuat da: "7.5.46370", "19.5.177")
       - Kısaltma:  "TBK", "tbk", "İş Kanunu"
       - Numara:    "6098", 6098
     """
@@ -95,8 +104,12 @@ def cozumle(kanun: str) -> tuple[str, str, int | None]:
     # 1) Tam kimlik (a.b.c)
     parts = s.split(".")
     if len(parts) == 3 and all(p.strip().isdigit() for p in parts):
-        no = int(parts[2])
-        ad = next((a for _, (n, a) in KANUNLAR.items() if n == no), f"Kanun No {no}")
+        tur, no = parts[0].strip(), int(parts[2])
+        if tur == "1":
+            ad = next((a for _, (n, a) in KANUNLAR.items() if n == no), f"Kanun No {no}")
+        else:
+            # kanun dışı türde numara bir kanunla çakışabilir: kanun adı verilmez
+            ad = f"{TUR_ADLARI.get(tur, 'Mevzuat')} No {no}"
         return s, ad, no
 
     # 2) Salt numara

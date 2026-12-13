@@ -54,13 +54,30 @@ def _pdf_to_text(data: bytes) -> str:
     return "\n".join((p.extract_text() or "") for p in reader.pages)
 
 
+# Kurum ve kuruluş yönetmelikleri (7), üniversite yönetmelikleri (8) ve tebliğler (9)
+# sitede ayrı bir klasörde sunulur: /MevzuatMetin/yonetmelik/<id>.pdf. Bunların ana
+# klasördeki adresi 404 sayfasına yönlenir (Aralık 2026'da sitenin mevzuat sayfalarındaki
+# PDF bağlantılarından doğrulandı; diğer türler ana klasörde).
+_YONETMELIK_KLASORU = {"7", "8", "9"}
+
+
+def _pdf_adresi(mevzuat_id: str) -> str:
+    """mevzuat_id'nin resmî PDF adresi; türe göre doğru klasörü seçer."""
+    if mevzuat_id.split(".", 1)[0] in _YONETMELIK_KLASORU:
+        return f"{_BASE}/yonetmelik/{mevzuat_id}.pdf"
+    return f"{_BASE}/{mevzuat_id}.pdf"
+
+
 def tam_metin(kanun: str) -> dict:
-    """Kanunun resmî güncel tam metnini döndürür.
+    """Mevzuatın resmî güncel tam metnini döndürür.
+
+    Kanunlar kısaltma/numara/kimlikle; diğer türler (yönetmelik, tebliğ, KHK, CBK…)
+    tam kimlikle (tür.tertip.no) çağrılır.
 
     Dönen: {kanun, mevzuat_id, kaynak, uzunluk, metin}
     """
     mevzuat_id, ad, _ = registry.cozumle(kanun)
-    kaynak = f"{_BASE}/{mevzuat_id}.pdf"
+    kaynak = _pdf_adresi(mevzuat_id)
     if mevzuat_id not in _CACHE:
         veri = ortak.pdf_al(kaynak, timeout=_TIMEOUT, verify=_SSL)
         if veri is None:

@@ -30,6 +30,10 @@ async def madde_getir(kanun: str, madde_no: int) -> dict:
     bulunamamıştır (numara yanlış ya da mülga); uydurma, `uyari`yı aktar.
 
     kanun: kısaltma ("TBK"), numara ("6098") veya tam kimlik ("1.5.6098").
+    Kanun dışı mevzuat (yönetmelik, tebliğ, KHK, CB kararnamesi…) tam kimlikle
+    (tür.tertip.no) çağrılır: ör. kurum yönetmeliği "7.5.46370", tebliğ "9.5.46364",
+    CB kararnamesi "19.5.177". Kimlik, mevzuat.gov.tr adresindeki MevzuatTur,
+    MevzuatTertip ve MevzuatNo değerleridir.
     """
     return await anyio.to_thread.run_sync(partial(mevzuat.madde, kanun, madde_no))
 
@@ -42,6 +46,7 @@ async def kanun_metni_getir(kanun: str) -> dict:
     Dönen: {kanun, mevzuat_id, kaynak, uzunluk, metin}.
 
     kanun: kısaltma ("TMK"), numara ("4721") veya tam kimlik ("1.5.4721").
+    Kanun dışı mevzuat tam kimlikle (tür.tertip.no) çağrılır: ör. "7.5.46370".
     """
     return await anyio.to_thread.run_sync(partial(mevzuat.tam_metin, kanun))
 
